@@ -19,9 +19,6 @@ $defaultRate = $defaultRates['rates']['USD_JPY'] ?? 150;
 </head>
 <body>
     <div class="calculator-container">
-        <div class="header">
-            <h1>通貨換算電卓</h1>
-        </div>
 
         <!-- 上段通貨パネル -->
         <div class="currency-panel top-panel" data-panel="top">
@@ -36,15 +33,16 @@ $defaultRate = $defaultRates['rates']['USD_JPY'] ?? 150;
                    inputmode="decimal">
         </div>
 
-        <!-- レート行 -->
+        <!-- レート入力 -->
         <div class="rate-row">
-            <span class="rate-label">1 <span id="rateTopCurrency"><?= $defaultTopCurrency ?></span> = </span>
+            <div class="currency-selector" id="rateCurrencySelector">
+                <span class="currency-code" id="rateTopCurrency"><?= $defaultTopCurrency ?></span>
+            </div>
             <input type="text"
                    id="rateInput"
                    class="rate-input"
                    value="<?= number_format($defaultRate) ?>"
                    inputmode="numeric">
-            <span class="rate-label"><span id="rateBottomCurrency"><?= $defaultBottomCurrency ?></span></span>
             <button id="fetchRateBtn" class="fetch-rate-btn" title="最新レートを取得">↻</button>
         </div>
 

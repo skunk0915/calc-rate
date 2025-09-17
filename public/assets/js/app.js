@@ -273,7 +273,6 @@ class CurrencyCalculatorApp {
             this.state.bottomCurrency = currencyCode;
             document.getElementById('bottomCurrencyCode').textContent = currencyCode;
             document.getElementById('bottomCurrencySymbol').textContent = currency.symbol;
-            document.getElementById('rateBottomCurrency').textContent = currencyCode;
         }
 
         // 最近使用通貨リストに追加
@@ -423,7 +422,6 @@ class CurrencyCalculatorApp {
         if (bottomCurrency) {
             document.getElementById('bottomCurrencyCode').textContent = bottomCurrency.code;
             document.getElementById('bottomCurrencySymbol').textContent = bottomCurrency.symbol;
-            document.getElementById('rateBottomCurrency').textContent = bottomCurrency.code;
         }
 
         // レート表示更新
