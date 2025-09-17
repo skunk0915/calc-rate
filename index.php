@@ -35,15 +35,6 @@ $defaultRate = $defaultRates['rates']['USD_JPY'] ?? 150;
             </div>
         </div>
 
-        <!-- レート入力 -->
-        <div class="rate-input-container">
-            <input type="text"
-                   id="rateInput"
-                   class="rate-input"
-                   value="<?= number_format($defaultRate) ?>"
-                   inputmode="numeric">
-            <button id="fetchRateBtn" class="fetch-rate-btn" title="最新レートを取得">↻</button>
-        </div>
 
         <!-- 下段通貨パネル -->
         <div class="currency-panel bottom-panel" data-panel="bottom">
@@ -121,6 +112,33 @@ $defaultRate = $defaultRates['rates']['USD_JPY'] ?? 150;
                         <h4>最近使用</h4>
                         <div class="currency-list" id="recentCurrencies"></div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- フローティングメニューボタン -->
+    <div class="floating-menu-btn" id="floatingMenuBtn" title="レート入力">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+        </svg>
+    </div>
+
+    <!-- レート入力オーバーレイ -->
+    <div class="rate-overlay" id="rateOverlay">
+        <div class="rate-overlay-content">
+            <div class="rate-overlay-header">
+                <h3>レート設定</h3>
+                <button class="rate-overlay-close" id="rateOverlayClose">×</button>
+            </div>
+            <div class="rate-overlay-body">
+                <div class="rate-input-container">
+                    <input type="text"
+                           id="rateInput"
+                           class="rate-input"
+                           value="<?= number_format($defaultRate) ?>"
+                           inputmode="numeric">
+                    <button id="fetchRateBtn" class="fetch-rate-btn" title="最新レートを取得">↻</button>
                 </div>
             </div>
         </div>

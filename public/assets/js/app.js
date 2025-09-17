@@ -93,6 +93,22 @@ class CurrencyCalculatorApp {
         document.getElementById('notificationClose').addEventListener('click', () => {
             this.notification.hide();
         });
+
+        // フローティングメニューボタン
+        document.getElementById('floatingMenuBtn').addEventListener('click', () => {
+            this.showRateOverlay();
+        });
+
+        // レートオーバーレイ関連
+        document.getElementById('rateOverlayClose').addEventListener('click', () => {
+            this.hideRateOverlay();
+        });
+
+        document.getElementById('rateOverlay').addEventListener('click', (e) => {
+            if (e.target.id === 'rateOverlay') {
+                this.hideRateOverlay();
+            }
+        });
     }
 
     handleAmountInput(panel, value) {
@@ -328,6 +344,15 @@ class CurrencyCalculatorApp {
     hideCurrencyModal() {
         document.getElementById('currencyModal').style.display = 'none';
         this.currentModalPanel = null;
+    }
+
+    showRateOverlay() {
+        document.getElementById('rateOverlay').style.display = 'flex';
+        document.getElementById('rateInput').focus();
+    }
+
+    hideRateOverlay() {
+        document.getElementById('rateOverlay').style.display = 'none';
     }
 
     populateCurrencyModal() {
