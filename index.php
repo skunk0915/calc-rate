@@ -1,7 +1,7 @@
 <?php
 // 通貨データと初期レートを読み込み
-$currencies = json_decode(file_get_contents('../data/currencies.json'), true);
-$defaultRates = json_decode(file_get_contents('../data/default_rates.json'), true);
+$currencies = json_decode(file_get_contents('data/currencies.json'), true);
+$defaultRates = json_decode(file_get_contents('data/default_rates.json'), true);
 
 // 初期設定
 $defaultTopCurrency = 'USD';
@@ -14,7 +14,7 @@ $defaultRate = $defaultRates['rates']['USD_JPY'] ?? 150;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>通貨換算電卓</title>
-    <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="public/assets/css/styles.css">
     <script src="https://cdn.jsdelivr.net/npm/decimal.js@10.4.3/decimal.min.js"></script>
 </head>
 <body>
@@ -141,6 +141,6 @@ $defaultRate = $defaultRates['rates']['USD_JPY'] ?? 150;
             rate: <?= $defaultRate ?>
         };
     </script>
-    <script src="assets/js/app.js"></script>
+    <script src="public/assets/js/app.js"></script>
 </body>
 </html>
