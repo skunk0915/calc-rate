@@ -268,7 +268,6 @@ class CurrencyCalculatorApp {
             this.state.topCurrency = currencyCode;
             document.getElementById('topCurrencyCode').textContent = currencyCode;
             document.getElementById('topCurrencySymbol').textContent = currency.symbol;
-            document.getElementById('rateTopCurrency').textContent = currencyCode;
         } else {
             this.state.bottomCurrency = currencyCode;
             document.getElementById('bottomCurrencyCode').textContent = currencyCode;
@@ -416,7 +415,6 @@ class CurrencyCalculatorApp {
         if (topCurrency) {
             document.getElementById('topCurrencyCode').textContent = topCurrency.code;
             document.getElementById('topCurrencySymbol').textContent = topCurrency.symbol;
-            document.getElementById('rateTopCurrency').textContent = topCurrency.code;
         }
 
         if (bottomCurrency) {

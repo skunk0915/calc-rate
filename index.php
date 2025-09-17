@@ -22,22 +22,21 @@ $defaultRate = $defaultRates['rates']['USD_JPY'] ?? 150;
 
         <!-- 上段通貨パネル -->
         <div class="currency-panel top-panel" data-panel="top">
-            <div class="currency-selector" id="topCurrencySelector">
-                <span class="currency-code" id="topCurrencyCode"><?= $defaultTopCurrency ?></span>
-                <span class="currency-symbol" id="topCurrencySymbol">$</span>
+            <div class="amount-input-container">
+                <div class="currency-selector" id="topCurrencySelector">
+                    <span class="currency-code" id="topCurrencyCode"><?= $defaultTopCurrency ?></span>
+                    <span class="currency-symbol" id="topCurrencySymbol">$</span>
+                </div>
+                <input type="text"
+                       class="amount-input"
+                       id="topAmountInput"
+                       placeholder="0"
+                       inputmode="decimal">
             </div>
-            <input type="text"
-                   class="amount-input"
-                   id="topAmountInput"
-                   placeholder="0"
-                   inputmode="decimal">
         </div>
 
         <!-- レート入力 -->
-        <div class="rate-row">
-            <div class="currency-selector" id="rateCurrencySelector">
-                <span class="currency-code" id="rateTopCurrency"><?= $defaultTopCurrency ?></span>
-            </div>
+        <div class="rate-input-container">
             <input type="text"
                    id="rateInput"
                    class="rate-input"
@@ -48,15 +47,17 @@ $defaultRate = $defaultRates['rates']['USD_JPY'] ?? 150;
 
         <!-- 下段通貨パネル -->
         <div class="currency-panel bottom-panel" data-panel="bottom">
-            <div class="currency-selector" id="bottomCurrencySelector">
-                <span class="currency-code" id="bottomCurrencyCode"><?= $defaultBottomCurrency ?></span>
-                <span class="currency-symbol" id="bottomCurrencySymbol">¥</span>
+            <div class="amount-input-container">
+                <div class="currency-selector" id="bottomCurrencySelector">
+                    <span class="currency-code" id="bottomCurrencyCode"><?= $defaultBottomCurrency ?></span>
+                    <span class="currency-symbol" id="bottomCurrencySymbol">¥</span>
+                </div>
+                <input type="text"
+                       class="amount-input"
+                       id="bottomAmountInput"
+                       placeholder="0"
+                       inputmode="decimal">
             </div>
-            <input type="text"
-                   class="amount-input"
-                   id="bottomAmountInput"
-                   placeholder="0"
-                   inputmode="decimal">
         </div>
 
         <!-- 電卓ボタングリッド -->
