@@ -53,7 +53,6 @@ body {
 
 /* 通貨パネル */
 .currency-panel {
-    background: #f8f9fa;
     border: 2px solid #e9ecef;
     border-radius: 12px;
     margin-bottom: 15px;
@@ -65,7 +64,7 @@ body {
     display: flex;
     align-items: stretch;
     width: 100%;
-    background: #ffffff;
+    
     border: 1px solid #dee2e6;
     border-radius: 8px;
     overflow: hidden;
@@ -74,9 +73,10 @@ body {
 }
 
 .currency-panel.active {
-    border-color: #667eea;
+    background: #fffee4;
+    /* border-color: #667eea;
     background: #f0f3ff;
-    box-shadow: 0 0 10px 0px rgba(102, 126, 234, 1);
+    box-shadow: 0 0 10px 0px rgba(102, 126, 234, 1); */
 }
 
 .currency-panel.active .amount-input-container {
@@ -117,7 +117,7 @@ body {
 .amount-input {
     flex: 1;
     border: none;
-    background: #ffffff;
+    background: none;
     font-size: 10vw;
     font-weight: 500;
     color: #212529;
@@ -192,8 +192,7 @@ body {
 .calc-btn {
     border: none;
     border-radius: 12px;
-    font-size: 20px;
-    font-weight: 600;
+    font-size: 5vw;
     cursor: pointer;
     transition: all 0.2s ease;
     position: relative;
@@ -221,21 +220,19 @@ body {
 }
 
 /* 数字ボタン */
-.number-btn {
+.number-btn,.k-btn {
     background: #ffffff;
     color: #333;
     border: 2px solid #e9ecef;
 }
 
-.number-btn:hover {
+.number-btn:hover,
+.k-btn:hover {
     background: #f8f9fa;
     border-color: #ced4da;
 }
 
-/* ゼロボタン（2列幅） */
-.zero-btn {
-    grid-column: span 2;
-}
+
 
 /* 演算子ボタン */
 .operator-btn {

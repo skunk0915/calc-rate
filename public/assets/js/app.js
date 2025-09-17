@@ -387,6 +387,20 @@ class CurrencyCalculatorApp {
         }
     }
 
+    handleKButton() {
+        if (this.isMobile && this.state.isRateMode) {
+            return;
+        }
+
+        if (this.calculator.hasError) {
+            return;
+        }
+
+        const result = this.calculator.addThreeZeros();
+        this.updateActiveAmountDisplay(result);
+        this.recalculateAmounts();
+    }
+
     handleClear() {
         if (this.state.clearMode === 'C') {
             // エントリクリア
@@ -831,6 +845,24 @@ class Calculator {
         this.display = String(-value);
         return this.display;
     }
+
+    addThreeZeros() {
+        if (this.hasError) return this.display;
+
+        if (this.display === '0') {
+            this.display = '1000';
+        } else if (this.display.includes('.')) {
+            // 小数点がある場合は数値として扱って1000倍
+            const value = parseFloat(this.display);
+            this.display = String(value * 1000);
+        } else {
+            // 整数の場合は単純に000を追加
+            this.display = this.display + '000';
+        }
+
+        this.waitingForOperand = false;
+        return this.display;
+    }
 }
 
 // 電卓状態クラス
@@ -981,6 +1013,10 @@ class InputHandler {
         document.getElementById('backspaceBtn').addEventListener('click', () => {
             this.app.handleOperation('⌫');
         });
+
+        document.getElementById('kBtn').addEventListener('click', () => {
+            this.app.handleKButton();
+        });
     }
 
     handleKeyPress(event) {
@@ -1038,6 +1074,11 @@ class InputHandler {
             event.preventDefault();
             this.app.state.clearMode = 'AC';
             this.app.handleClear();
+        }
+        // Kキー (000追加)
+        else if (key.toLowerCase() === 'k') {
+            event.preventDefault();
+            this.app.handleKButton();
         }
         // Tabキー (フォーカス移動)
         else if (key === 'Tab') {

@@ -99,6 +99,7 @@ $defaultRate = $defaultRates['rates']['USD_JPY'] ?? 150;
 
             <!-- 第5行 -->
             <button class="calc-btn number-btn zero-btn" data-number="0">0</button>
+            <button class="calc-btn k-btn" id="kBtn">K</button>
             <button class="calc-btn number-btn" data-number=".">.</button>
             <button class="calc-btn equals-btn" id="equalsBtn">=</button>
         </div>
