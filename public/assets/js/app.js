@@ -56,8 +56,11 @@ class CurrencyCalculatorApp {
             rateInput.setAttribute('inputmode', 'none');
             rateInput.style.caretColor = 'transparent';
 
+            // 初期状態で通貨検索フィールドをキーボード無効化
             const currencySearch = document.getElementById('currencySearch');
+            currencySearch.setAttribute('readonly', true);
             currencySearch.setAttribute('inputmode', 'none');
+            currencySearch.style.caretColor = 'transparent';
         }
     }
 
@@ -156,9 +159,7 @@ class CurrencyCalculatorApp {
 
         // 通貨検索
         document.getElementById('currencySearch').addEventListener('input', (e) => {
-            if (!this.isMobile) {
-                this.filterCurrencies(e.target.value);
-            }
+            this.filterCurrencies(e.target.value);
         });
 
         // 通知クローズ
@@ -531,13 +532,32 @@ class CurrencyCalculatorApp {
     showCurrencyModal(panel) {
         this.currentModalPanel = panel;
         document.getElementById('currencyModal').style.display = 'flex';
-        document.getElementById('currencySearch').value = '';
-        document.getElementById('currencySearch').focus();
+
+        const currencySearch = document.getElementById('currencySearch');
+        currencySearch.value = '';
+
+        // モバイル環境では通貨選択時のみキーボードを有効化
+        if (this.isMobile) {
+            currencySearch.removeAttribute('readonly');
+            currencySearch.setAttribute('inputmode', 'text');
+            currencySearch.style.caretColor = 'auto';
+        }
+
+        currencySearch.focus();
         this.populateCurrencyModal();
     }
 
     hideCurrencyModal() {
         document.getElementById('currencyModal').style.display = 'none';
+
+        // モバイル環境では通貨選択終了時にキーボードを再び無効化
+        if (this.isMobile) {
+            const currencySearch = document.getElementById('currencySearch');
+            currencySearch.setAttribute('readonly', true);
+            currencySearch.setAttribute('inputmode', 'none');
+            currencySearch.style.caretColor = 'transparent';
+        }
+
         this.currentModalPanel = null;
     }
 
