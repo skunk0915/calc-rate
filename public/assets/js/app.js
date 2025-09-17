@@ -272,12 +272,8 @@ class CurrencyCalculatorApp {
         const currentCursorPosition = rateInput.selectionStart;
         const formattedRate = NumberFormatter.formatWithSeparators(correctedRate, this.getRateDecimals(correctedRate));
 
-        // 入力中の場合はフォーマットを適用しない
-        if (document.activeElement === rateInput) {
-            rateInput.value = cleanValue || '0';
-        } else {
-            rateInput.value = formattedRate;
-        }
+        // 常に桁区切り付きでフォーマットを適用
+        rateInput.value = formattedRate;
 
         // 金額の再換算は最小限に抑制
         if (this.state.topAmount || this.state.bottomAmount) {
@@ -288,21 +284,26 @@ class CurrencyCalculatorApp {
     }
 
     handleMobileRateInput(value) {
-        let currentValue = document.getElementById('rateInput').value.replace(/[^\d]/g, '');
+        let currentValue = NumberFormatter.parseFromFormatted(document.getElementById('rateInput').value);
 
         if (value === '⌫') {
-            currentValue = currentValue.slice(0, -1) || '0';
-        } else if (value === 'C') {
-            currentValue = '0';
-        } else if (/^\d$/.test(value)) {
-            if (currentValue === '0') {
-                currentValue = value;
+            const stringValue = String(currentValue);
+            if (stringValue.length > 1) {
+                currentValue = Math.floor(currentValue / 10);
             } else {
-                currentValue += value;
+                currentValue = 0;
+            }
+        } else if (value === 'C') {
+            currentValue = 0;
+        } else if (/^\d$/.test(value)) {
+            if (currentValue === 0) {
+                currentValue = parseInt(value);
+            } else {
+                currentValue = currentValue * 10 + parseInt(value);
             }
         }
 
-        this.handleRateInput(currentValue);
+        this.handleRateInput(String(currentValue));
     }
 
     handleRateInputKeydown(event) {
@@ -422,8 +423,10 @@ class CurrencyCalculatorApp {
     }
 
     updateActiveAmountDisplay(value) {
-        // 入力値をそのまま表示（小数点以下を保持）
-        const displayValue = String(value);
+        // 入力値を桁区切り付きで表示
+        const numericValue = parseFloat(value);
+        const displayValue = isNaN(numericValue) ? String(value) :
+            NumberFormatter.formatWithSeparators(numericValue, 8, false);
 
         if (this.state.activePanel === 'top') {
             this.state.topAmount = displayValue;
