@@ -14,6 +14,26 @@ $defaultRate = $defaultRates['rates']['USD_JPY'] ?? 150;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>通貨換算電卓</title>
+
+    <!-- PWA メタタグ -->
+    <meta name="description" content="シンプルで使いやすい通貨換算電卓アプリ">
+    <meta name="theme-color" content="#007AFF">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="通貨電卓">
+
+    <!-- マニフェスト -->
+    <link rel="manifest" href="public/manifest.json">
+
+    <!-- ファビコン -->
+    <link rel="icon" type="image/x-icon" href="public/assets/icons/favicon.ico">
+    <link rel="icon" type="image/png" sizes="16x16" href="public/assets/icons/favicon-16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="public/assets/icons/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="public/assets/icons/favicon-48.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="public/assets/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="public/assets/icons/apple-touch-icon.png">
+
     <link rel="stylesheet" href="public/assets/css/styles.css">
     <script src="https://cdn.jsdelivr.net/npm/decimal.js@10.4.3/decimal.min.js"></script>
 </head>
@@ -161,5 +181,20 @@ $defaultRate = $defaultRates['rates']['USD_JPY'] ?? 150;
         };
     </script>
     <script src="public/assets/js/app.js"></script>
+
+    <!-- サービスワーカー登録 -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/public/sw.js')
+                    .then(registration => {
+                        console.log('Service Worker 登録成功:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('Service Worker 登録失敗:', error);
+                    });
+            });
+        }
+    </script>
 </body>
 </html>

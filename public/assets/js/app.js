@@ -213,7 +213,7 @@ class CurrencyCalculatorApp {
         // レート入力フィールドのみ更新（フォーマット付き）
         const rateInput = document.getElementById('rateInput');
         const currentCursorPosition = rateInput.selectionStart;
-        const formattedRate = NumberFormatter.formatWithSeparators(correctedRate, 0);
+        const formattedRate = NumberFormatter.formatWithSeparators(correctedRate, this.getRateDecimals(correctedRate));
 
         // 入力中の場合はフォーマットを適用しない
         if (document.activeElement === rateInput) {
@@ -409,12 +409,12 @@ class CurrencyCalculatorApp {
         if (this.defaultRates[rateKey]) {
             newRate = this.defaultRates[rateKey];
         } else if (this.defaultRates[reverseRateKey]) {
-            newRate = Math.max(1, Math.round(1 / this.defaultRates[reverseRateKey]));
+            newRate = 1 / this.defaultRates[reverseRateKey];
         }
 
         this.state.rate = newRate;
         this.converter.setRate(newRate);
-        document.getElementById('rateInput').value = NumberFormatter.formatWithSeparators(newRate, 0);
+        document.getElementById('rateInput').value = NumberFormatter.formatWithSeparators(newRate, this.getRateDecimals(newRate));
     }
 
     addToRecentCurrencies(currencyCode) {
@@ -541,7 +541,7 @@ class CurrencyCalculatorApp {
         }
 
         // レート表示更新
-        document.getElementById('rateInput').value = NumberFormatter.formatWithSeparators(this.state.rate, 0);
+        document.getElementById('rateInput').value = NumberFormatter.formatWithSeparators(this.state.rate, this.getRateDecimals(this.state.rate));
 
         // 金額表示更新
         document.getElementById('topAmountInput').value = this.state.topAmount;
@@ -558,6 +558,15 @@ class CurrencyCalculatorApp {
     getBottomCurrencyDecimals() {
         const currency = this.currencies.find(c => c.code === this.state.bottomCurrency);
         return currency ? currency.decimals : 2;
+    }
+
+    getRateDecimals(rate) {
+        // レートが1未満の場合は適切な小数点桁数を返す
+        if (rate < 0.001) return 6;
+        if (rate < 0.01) return 4;
+        if (rate < 0.1) return 3;
+        if (rate < 1) return 4;
+        return 0;
     }
 
     async fetchLatestRate() {
@@ -597,7 +606,7 @@ class CurrencyConverter {
     }
 
     setRate(rate) {
-        this.rate = Math.max(1, Math.round(Math.abs(rate)));
+        this.rate = Math.abs(rate);
     }
 }
 
