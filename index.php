@@ -12,7 +12,7 @@ $defaultRate = $defaultRates['rates']['USD_JPY'] ?? 150;
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>通貨換算電卓</title>
 
     <!-- PWA メタタグ -->
