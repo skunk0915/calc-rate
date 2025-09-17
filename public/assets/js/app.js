@@ -14,7 +14,8 @@ class CurrencyCalculatorApp {
             activePanel: 'top',
             calculatorState: new CalculatorState(),
             recentCurrencies: [],
-            clearMode: 'C'
+            clearMode: 'C',
+            isRateMode: false
         };
 
         this.converter = new CurrencyConverter(this.state.rate);
@@ -24,6 +25,12 @@ class CurrencyCalculatorApp {
         this.notification = new NotificationManager();
 
         this.currentModalPanel = null;
+        this.isMobile = this.detectMobile();
+    }
+
+    detectMobile() {
+        const userAgent = navigator.userAgent;
+        return /iPhone|iPad|iPod|Android/i.test(userAgent);
     }
 
     init() {
@@ -32,6 +39,26 @@ class CurrencyCalculatorApp {
         this.populateCurrencyModal();
         this.updateDisplay();
         this.updateClearButton();
+        this.setupMobileKeyboardDisable();
+    }
+
+    setupMobileKeyboardDisable() {
+        if (this.isMobile) {
+            const amountInputs = document.querySelectorAll('.amount-input');
+            amountInputs.forEach(input => {
+                input.setAttribute('readonly', true);
+                input.setAttribute('inputmode', 'none');
+                input.style.caretColor = 'transparent';
+            });
+
+            const rateInput = document.getElementById('rateInput');
+            rateInput.setAttribute('readonly', true);
+            rateInput.setAttribute('inputmode', 'none');
+            rateInput.style.caretColor = 'transparent';
+
+            const currencySearch = document.getElementById('currencySearch');
+            currencySearch.setAttribute('inputmode', 'none');
+        }
     }
 
     setupEventListeners() {
@@ -46,7 +73,9 @@ class CurrencyCalculatorApp {
 
         // 金額入力フィールド
         document.getElementById('topAmountInput').addEventListener('input', (e) => {
-            this.handleAmountInput('top', e.target.value);
+            if (!this.isMobile) {
+                this.handleAmountInput('top', e.target.value);
+            }
         });
 
         document.getElementById('topAmountInput').addEventListener('focus', () => {
@@ -55,12 +84,24 @@ class CurrencyCalculatorApp {
             this.calculator.reset();
         });
 
+        document.getElementById('topAmountInput').addEventListener('click', () => {
+            if (this.isMobile) {
+                this.state.activePanel = 'top';
+                this.updatePanelFocus();
+                this.calculator.reset();
+            }
+        });
+
         document.getElementById('topAmountInput').addEventListener('keydown', (e) => {
-            this.handleInputKeydown(e, 'top');
+            if (!this.isMobile) {
+                this.handleInputKeydown(e, 'top');
+            }
         });
 
         document.getElementById('bottomAmountInput').addEventListener('input', (e) => {
-            this.handleAmountInput('bottom', e.target.value);
+            if (!this.isMobile) {
+                this.handleAmountInput('bottom', e.target.value);
+            }
         });
 
         document.getElementById('bottomAmountInput').addEventListener('focus', () => {
@@ -69,18 +110,32 @@ class CurrencyCalculatorApp {
             this.calculator.reset();
         });
 
+        document.getElementById('bottomAmountInput').addEventListener('click', () => {
+            if (this.isMobile) {
+                this.state.activePanel = 'bottom';
+                this.updatePanelFocus();
+                this.calculator.reset();
+            }
+        });
+
         document.getElementById('bottomAmountInput').addEventListener('keydown', (e) => {
-            this.handleInputKeydown(e, 'bottom');
+            if (!this.isMobile) {
+                this.handleInputKeydown(e, 'bottom');
+            }
         });
 
         // レート入力
         document.getElementById('rateInput').addEventListener('input', (e) => {
-            this.handleRateInput(e.target.value);
+            if (!this.isMobile) {
+                this.handleRateInput(e.target.value);
+            }
         });
 
         // レート入力フィールドのキーダウンイベント（数値のみ許可）
         document.getElementById('rateInput').addEventListener('keydown', (e) => {
-            this.handleRateInputKeydown(e);
+            if (!this.isMobile) {
+                this.handleRateInputKeydown(e);
+            }
         });
 
         // 最新レート取得ボタン
@@ -101,7 +156,9 @@ class CurrencyCalculatorApp {
 
         // 通貨検索
         document.getElementById('currencySearch').addEventListener('input', (e) => {
-            this.filterCurrencies(e.target.value);
+            if (!this.isMobile) {
+                this.filterCurrencies(e.target.value);
+            }
         });
 
         // 通知クローズ
@@ -230,6 +287,24 @@ class CurrencyCalculatorApp {
         this.saveState();
     }
 
+    handleMobileRateInput(value) {
+        let currentValue = document.getElementById('rateInput').value.replace(/[^\d]/g, '');
+
+        if (value === '⌫') {
+            currentValue = currentValue.slice(0, -1) || '0';
+        } else if (value === 'C') {
+            currentValue = '0';
+        } else if (/^\d$/.test(value)) {
+            if (currentValue === '0') {
+                currentValue = value;
+            } else {
+                currentValue += value;
+            }
+        }
+
+        this.handleRateInput(currentValue);
+    }
+
     handleRateInputKeydown(event) {
         const key = event.key;
 
@@ -259,6 +334,11 @@ class CurrencyCalculatorApp {
     }
 
     handleInput(value) {
+        if (this.isMobile && this.state.isRateMode) {
+            this.handleMobileRateInput(value);
+            return;
+        }
+
         if (this.calculator.hasError) {
             return;
         }
@@ -269,6 +349,13 @@ class CurrencyCalculatorApp {
     }
 
     handleOperation(operation) {
+        if (this.isMobile && this.state.isRateMode) {
+            if (operation === 'C' || operation === 'AC' || operation === '⌫') {
+                this.handleMobileRateInput(operation);
+            }
+            return;
+        }
+
         if (this.calculator.hasError && operation !== 'C' && operation !== 'AC') {
             return;
         }
@@ -441,11 +528,15 @@ class CurrencyCalculatorApp {
 
     showRateOverlay() {
         document.getElementById('rateOverlay').style.display = 'flex';
-        document.getElementById('rateInput').focus();
+        if (!this.isMobile) {
+            document.getElementById('rateInput').focus();
+        }
+        this.state.isRateMode = true;
     }
 
     hideRateOverlay() {
         document.getElementById('rateOverlay').style.display = 'none';
+        this.state.isRateMode = false;
     }
 
     populateCurrencyModal() {
