@@ -193,7 +193,7 @@ class CurrencyCalculatorApp {
 
             if (!isNaN(numericValue)) {
                 const converted = this.converter.convertTopToBottom(numericValue);
-                this.state.bottomAmount = NumberFormatter.formatWithSeparators(converted, this.getBottomCurrencyDecimals());
+                this.state.bottomAmount = NumberFormatter.formatWithSeparators(converted, this.getBottomCurrencyDecimals(), true);
                 document.getElementById('bottomAmountInput').value = this.state.bottomAmount;
             } else {
                 this.state.bottomAmount = '';
@@ -205,7 +205,7 @@ class CurrencyCalculatorApp {
 
             if (!isNaN(numericValue)) {
                 const converted = this.converter.convertBottomToTop(numericValue);
-                this.state.topAmount = NumberFormatter.formatWithSeparators(converted, this.getTopCurrencyDecimals());
+                this.state.topAmount = NumberFormatter.formatWithSeparators(converted, this.getTopCurrencyDecimals(), true);
                 document.getElementById('topAmountInput').value = this.state.topAmount;
             } else {
                 this.state.topAmount = '';
@@ -422,17 +422,15 @@ class CurrencyCalculatorApp {
     }
 
     updateActiveAmountDisplay(value) {
-        const formattedValue = NumberFormatter.formatWithSeparators(
-            value,
-            this.state.activePanel === 'top' ? this.getTopCurrencyDecimals() : this.getBottomCurrencyDecimals()
-        );
+        // 入力値をそのまま表示（小数点以下を保持）
+        const displayValue = String(value);
 
         if (this.state.activePanel === 'top') {
-            this.state.topAmount = formattedValue;
-            document.getElementById('topAmountInput').value = formattedValue;
+            this.state.topAmount = displayValue;
+            document.getElementById('topAmountInput').value = displayValue;
         } else {
-            this.state.bottomAmount = formattedValue;
-            document.getElementById('bottomAmountInput').value = formattedValue;
+            this.state.bottomAmount = displayValue;
+            document.getElementById('bottomAmountInput').value = displayValue;
         }
     }
 
@@ -446,11 +444,11 @@ class CurrencyCalculatorApp {
         if (!isNaN(activeValue)) {
             if (this.state.activePanel === 'top') {
                 const converted = this.converter.convertTopToBottom(activeValue);
-                this.state.bottomAmount = NumberFormatter.formatWithSeparators(converted, this.getBottomCurrencyDecimals());
+                this.state.bottomAmount = NumberFormatter.formatWithSeparators(converted, this.getBottomCurrencyDecimals(), true);
                 document.getElementById('bottomAmountInput').value = this.state.bottomAmount;
             } else {
                 const converted = this.converter.convertBottomToTop(activeValue);
-                this.state.topAmount = NumberFormatter.formatWithSeparators(converted, this.getTopCurrencyDecimals());
+                this.state.topAmount = NumberFormatter.formatWithSeparators(converted, this.getTopCurrencyDecimals(), true);
                 document.getElementById('topAmountInput').value = this.state.topAmount;
             }
         }
@@ -846,16 +844,23 @@ class CalculatorState {
 
 // 数値フォーマッター
 class NumberFormatter {
-    static formatWithSeparators(number, decimals = 2) {
+    static formatWithSeparators(number, decimals = 2, roundResult = false) {
         if (isNaN(number)) return '';
 
+        let processedNumber = number;
+
+        // 計算結果の場合は四捨五入
+        if (roundResult) {
+            processedNumber = Math.round(number * Math.pow(10, decimals)) / Math.pow(10, decimals);
+        }
+
         const options = {
-            minimumFractionDigits: decimals,
+            minimumFractionDigits: 0,
             maximumFractionDigits: decimals,
             useGrouping: true
         };
 
-        return new Intl.NumberFormat('en-US', options).format(number);
+        return new Intl.NumberFormat('en-US', options).format(processedNumber);
     }
 
     static parseFromFormatted(formattedString) {
@@ -874,6 +879,21 @@ class NumberFormatter {
         }
 
         return cleaned;
+    }
+
+    static formatInputDisplay(value) {
+        // 入力値を小数点以下まで表示（四捨五入しない）
+        if (!value || value === '') return '';
+
+        const num = parseFloat(value);
+        if (isNaN(num)) return value;
+
+        // 小数点以下がある場合はそのまま表示
+        if (value.includes('.')) {
+            return value;
+        }
+
+        return num.toString();
     }
 }
 
