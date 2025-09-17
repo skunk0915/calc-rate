@@ -59,6 +59,7 @@ body {
     border-radius: 8px;
     overflow: hidden;
     transition: all 0.2s ease;
+    position: relative;
 }
 
 .currency-panel.active {
@@ -82,9 +83,10 @@ body {
     border: none;
     border-right: 1px solid #dee2e6;
     border-radius: 0;
-    min-width: 100px;
     transition: all 0.2s ease;
     flex-shrink: 0;
+    white-space: nowrap;
+    overflow: hidden;
 }
 
 .currency-selector:hover {
@@ -107,12 +109,13 @@ body {
     flex: 1;
     border: none;
     background: #ffffff;
-    font-size: 24px;
+    font-size: 10vw;
     font-weight: 500;
     color: #212529;
     text-align: right;
     outline: none;
     padding: 15px;
+    width: 100%;
 }
 
 .amount-input::placeholder {
@@ -464,18 +467,15 @@ body {
     }
 
     .currency-panel .amount-input-container {
-        flex-direction: row;
         align-items: stretch;
     }
 
     .currency-selector {
         justify-content: center;
-        min-width: 80px;
     }
 
     .amount-input {
         text-align: right;
-        font-size: 20px;
     }
 
     .rate-input-container {
@@ -534,7 +534,6 @@ body {
     }
 
     .amount-input {
-        font-size: 18px;
     }
 }
 

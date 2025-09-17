@@ -52,6 +52,11 @@ class CurrencyCalculatorApp {
         document.getElementById('topAmountInput').addEventListener('focus', () => {
             this.state.activePanel = 'top';
             this.updatePanelFocus();
+            this.calculator.reset();
+        });
+
+        document.getElementById('topAmountInput').addEventListener('keydown', (e) => {
+            this.handleInputKeydown(e, 'top');
         });
 
         document.getElementById('bottomAmountInput').addEventListener('input', (e) => {
@@ -61,6 +66,11 @@ class CurrencyCalculatorApp {
         document.getElementById('bottomAmountInput').addEventListener('focus', () => {
             this.state.activePanel = 'bottom';
             this.updatePanelFocus();
+            this.calculator.reset();
+        });
+
+        document.getElementById('bottomAmountInput').addEventListener('keydown', (e) => {
+            this.handleInputKeydown(e, 'bottom');
         });
 
         // レート入力
@@ -144,6 +154,43 @@ class CurrencyCalculatorApp {
         this.state.activePanel = panel;
         this.updatePanelFocus();
         this.saveState();
+    }
+
+    handleInputKeydown(event, panel) {
+        const key = event.key;
+
+        // 許可するキー：数字、小数点、Backspace、Delete、Arrow keys、Tab
+        const allowedKeys = [
+            'Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab',
+            'Home', 'End', 'Enter'
+        ];
+
+        // 数字キー（0-9）
+        if (/^[0-9]$/.test(key)) {
+            return; // 通常の入力を許可
+        }
+
+        // 小数点
+        if (key === '.') {
+            const currentValue = event.target.value;
+            if (currentValue.includes('.')) {
+                event.preventDefault(); // 既に小数点がある場合は入力を拒否
+            }
+            return;
+        }
+
+        // 許可されたキー
+        if (allowedKeys.includes(key)) {
+            return;
+        }
+
+        // Ctrl/Cmd キーの組み合わせ（コピー、ペースト等）
+        if (event.ctrlKey || event.metaKey) {
+            return;
+        }
+
+        // その他のキーは拒否
+        event.preventDefault();
     }
 
     handleRateInput(value) {
