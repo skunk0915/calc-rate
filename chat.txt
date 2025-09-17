@@ -22,3 +22,5 @@
 2025-09-18 03:33 要求: 入力時に小数点以下数字を表示し、計算結果を四捨五入表示 | 処理結果: NumberFormatterに四捨五入機能追加
 2025-09-18 03:36 要求: 入力時小数点以下数字が表示されない問題修正 | 処理結果: updateActiveAmountDisplay修正で小数点以下表示保持
 2025-09-17 18:39 要求: 桁区切り表示機能追加 | 処理結果: NumberFormatterで桁区切り表示を入力時・レート入力時に適用
+2025-09-17 18:45 要求: calculator-containerを画面の高さにいっぱいに表示し、calculator-gridがその余白を埋めるようにサイズ調整; 処理結果: bodyのheight: 100vh設定、calculator-containerのflex-direction: column設定、calculator-gridのflex: 1設定を追加
+2025-09-17 18:47 要求: calculator-grid内のボタンが余白を埋めるようにサイズ調整; 処理結果: grid-template-rows: repeat(5, 1fr)追加、calc-btnのheight削除してmin-height設定、align-content: stretch設定
