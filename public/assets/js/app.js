@@ -78,6 +78,11 @@ class CurrencyCalculatorApp {
             this.handleRateInput(e.target.value);
         });
 
+        // レート入力フィールドのキーダウンイベント（数値のみ許可）
+        document.getElementById('rateInput').addEventListener('keydown', (e) => {
+            this.handleRateInputKeydown(e);
+        });
+
         // 最新レート取得ボタン
         document.getElementById('fetchRateBtn').addEventListener('click', () => {
             this.fetchLatestRate();
@@ -205,11 +210,52 @@ class CurrencyCalculatorApp {
         this.state.rate = correctedRate;
         this.converter.setRate(correctedRate);
 
-        document.getElementById('rateInput').value = NumberFormatter.formatWithSeparators(correctedRate, 0);
+        // レート入力フィールドのみ更新（フォーマット付き）
+        const rateInput = document.getElementById('rateInput');
+        const currentCursorPosition = rateInput.selectionStart;
+        const formattedRate = NumberFormatter.formatWithSeparators(correctedRate, 0);
 
-        // 現在の金額を再換算
-        this.recalculateAmounts();
+        // 入力中の場合はフォーマットを適用しない
+        if (document.activeElement === rateInput) {
+            rateInput.value = cleanValue || '0';
+        } else {
+            rateInput.value = formattedRate;
+        }
+
+        // 金額の再換算は最小限に抑制
+        if (this.state.topAmount || this.state.bottomAmount) {
+            this.recalculateAmounts();
+        }
+
         this.saveState();
+    }
+
+    handleRateInputKeydown(event) {
+        const key = event.key;
+
+        // 許可するキー：数字、Backspace、Delete、Arrow keys、Tab
+        const allowedKeys = [
+            'Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab',
+            'Home', 'End', 'Enter'
+        ];
+
+        // 数字キー（0-9）
+        if (/^[0-9]$/.test(key)) {
+            return; // 通常の入力を許可
+        }
+
+        // 許可されたキー
+        if (allowedKeys.includes(key)) {
+            return;
+        }
+
+        // Ctrl/Cmd キーの組み合わせ（コピー、ペースト等）
+        if (event.ctrlKey || event.metaKey) {
+            return;
+        }
+
+        // その他のキーは拒否
+        event.preventDefault();
     }
 
     handleInput(value) {
@@ -816,6 +862,11 @@ class InputHandler {
 
     handleKeyPress(event) {
         const key = event.key;
+
+        // レート入力フィールドや検索フィールドでの入力は処理しない
+        if (event.target.id === 'rateInput' || event.target.id === 'currencySearch') {
+            return;
+        }
 
         // 数字キー
         if (/[0-9]/.test(key)) {
