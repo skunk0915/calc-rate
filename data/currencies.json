@@ -1,0 +1,128 @@
+{
+  "currencies": [
+    {
+      "code": "JPY",
+      "symbol": "¥",
+      "name": "Japanese Yen",
+      "decimals": 0
+    },
+    {
+      "code": "USD",
+      "symbol": "$",
+      "name": "US Dollar",
+      "decimals": 2
+    },
+    {
+      "code": "EUR",
+      "symbol": "€",
+      "name": "Euro",
+      "decimals": 2
+    },
+    {
+      "code": "GBP",
+      "symbol": "£",
+      "name": "British Pound",
+      "decimals": 2
+    },
+    {
+      "code": "CNY",
+      "symbol": "¥",
+      "name": "Chinese Yuan",
+      "decimals": 2
+    },
+    {
+      "code": "KRW",
+      "symbol": "₩",
+      "name": "South Korean Won",
+      "decimals": 0
+    },
+    {
+      "code": "AUD",
+      "symbol": "A$",
+      "name": "Australian Dollar",
+      "decimals": 2
+    },
+    {
+      "code": "CAD",
+      "symbol": "C$",
+      "name": "Canadian Dollar",
+      "decimals": 2
+    },
+    {
+      "code": "CHF",
+      "symbol": "Fr",
+      "name": "Swiss Franc",
+      "decimals": 2
+    },
+    {
+      "code": "HKD",
+      "symbol": "HK$",
+      "name": "Hong Kong Dollar",
+      "decimals": 2
+    },
+    {
+      "code": "SGD",
+      "symbol": "S$",
+      "name": "Singapore Dollar",
+      "decimals": 2
+    },
+    {
+      "code": "THB",
+      "symbol": "฿",
+      "name": "Thai Baht",
+      "decimals": 2
+    },
+    {
+      "code": "VND",
+      "symbol": "₫",
+      "name": "Vietnamese Dong",
+      "decimals": 0
+    },
+    {
+      "code": "MYR",
+      "symbol": "RM",
+      "name": "Malaysian Ringgit",
+      "decimals": 2
+    },
+    {
+      "code": "PHP",
+      "symbol": "₱",
+      "name": "Philippine Peso",
+      "decimals": 2
+    },
+    {
+      "code": "KHR",
+      "symbol": "៛",
+      "name": "Cambodian Riel",
+      "decimals": 0
+    },
+    {
+      "code": "IDR",
+      "symbol": "Rp",
+      "name": "Indonesian Rupiah",
+      "decimals": 0
+    },
+    {
+      "code": "INR",
+      "symbol": "₹",
+      "name": "Indian Rupee",
+      "decimals": 2
+    },
+    {
+      "code": "TWD",
+      "symbol": "NT$",
+      "name": "Taiwan Dollar",
+      "decimals": 2
+    },
+    {
+      "code": "LAK",
+      "symbol": "₭",
+      "name": "Lao Kip",
+      "decimals": 0
+    }
+  ],
+  "categories": {
+    "major": ["USD", "EUR", "GBP", "JPY", "CHF", "CAD", "AUD"],
+    "asian": ["JPY", "CNY", "KRW", "THB", "VND", "MYR", "PHP", "KHR", "IDR", "INR", "TWD", "LAK", "HKD", "SGD"]
+  }
+}

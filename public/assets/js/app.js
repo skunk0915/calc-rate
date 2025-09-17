@@ -1,0 +1,853 @@
+// 通貨換算電卓アプリケーション
+class CurrencyCalculatorApp {
+    constructor() {
+        this.currencies = window.CURRENCY_DATA.currencies;
+        this.categories = window.CURRENCY_DATA.categories;
+        this.defaultRates = window.DEFAULT_RATES.rates;
+
+        this.state = {
+            topCurrency: window.INITIAL_STATE.topCurrency,
+            bottomCurrency: window.INITIAL_STATE.bottomCurrency,
+            rate: window.INITIAL_STATE.rate,
+            topAmount: '',
+            bottomAmount: '',
+            activePanel: 'top',
+            calculatorState: new CalculatorState(),
+            recentCurrencies: [],
+            clearMode: 'C'
+        };
+
+        this.converter = new CurrencyConverter(this.state.rate);
+        this.calculator = new Calculator();
+        this.stateManager = new StateManager('currency-calculator-state');
+        this.inputHandler = new InputHandler(this);
+        this.notification = new NotificationManager();
+
+        this.currentModalPanel = null;
+    }
+
+    init() {
+        this.loadState();
+        this.setupEventListeners();
+        this.populateCurrencyModal();
+        this.updateDisplay();
+        this.updateClearButton();
+    }
+
+    setupEventListeners() {
+        // 通貨選択ボタン
+        document.getElementById('topCurrencySelector').addEventListener('click', () => {
+            this.showCurrencyModal('top');
+        });
+
+        document.getElementById('bottomCurrencySelector').addEventListener('click', () => {
+            this.showCurrencyModal('bottom');
+        });
+
+        // 金額入力フィールド
+        document.getElementById('topAmountInput').addEventListener('input', (e) => {
+            this.handleAmountInput('top', e.target.value);
+        });
+
+        document.getElementById('topAmountInput').addEventListener('focus', () => {
+            this.state.activePanel = 'top';
+            this.updatePanelFocus();
+        });
+
+        document.getElementById('bottomAmountInput').addEventListener('input', (e) => {
+            this.handleAmountInput('bottom', e.target.value);
+        });
+
+        document.getElementById('bottomAmountInput').addEventListener('focus', () => {
+            this.state.activePanel = 'bottom';
+            this.updatePanelFocus();
+        });
+
+        // レート入力
+        document.getElementById('rateInput').addEventListener('input', (e) => {
+            this.handleRateInput(e.target.value);
+        });
+
+        // 最新レート取得ボタン
+        document.getElementById('fetchRateBtn').addEventListener('click', () => {
+            this.fetchLatestRate();
+        });
+
+        // モーダル関連
+        document.getElementById('modalCloseBtn').addEventListener('click', () => {
+            this.hideCurrencyModal();
+        });
+
+        document.getElementById('currencyModal').addEventListener('click', (e) => {
+            if (e.target.id === 'currencyModal') {
+                this.hideCurrencyModal();
+            }
+        });
+
+        // 通貨検索
+        document.getElementById('currencySearch').addEventListener('input', (e) => {
+            this.filterCurrencies(e.target.value);
+        });
+
+        // 通知クローズ
+        document.getElementById('notificationClose').addEventListener('click', () => {
+            this.notification.hide();
+        });
+    }
+
+    handleAmountInput(panel, value) {
+        const formattedValue = NumberFormatter.formatInput(value);
+        const numericValue = NumberFormatter.parseFromFormatted(formattedValue);
+
+        if (panel === 'top') {
+            this.state.topAmount = formattedValue;
+            document.getElementById('topAmountInput').value = formattedValue;
+
+            if (!isNaN(numericValue)) {
+                const converted = this.converter.convertTopToBottom(numericValue);
+                this.state.bottomAmount = NumberFormatter.formatWithSeparators(converted, this.getBottomCurrencyDecimals());
+                document.getElementById('bottomAmountInput').value = this.state.bottomAmount;
+            } else {
+                this.state.bottomAmount = '';
+                document.getElementById('bottomAmountInput').value = '';
+            }
+        } else {
+            this.state.bottomAmount = formattedValue;
+            document.getElementById('bottomAmountInput').value = formattedValue;
+
+            if (!isNaN(numericValue)) {
+                const converted = this.converter.convertBottomToTop(numericValue);
+                this.state.topAmount = NumberFormatter.formatWithSeparators(converted, this.getTopCurrencyDecimals());
+                document.getElementById('topAmountInput').value = this.state.topAmount;
+            } else {
+                this.state.topAmount = '';
+                document.getElementById('topAmountInput').value = '';
+            }
+        }
+
+        this.state.activePanel = panel;
+        this.updatePanelFocus();
+        this.saveState();
+    }
+
+    handleRateInput(value) {
+        const cleanValue = value.replace(/[^\d]/g, '');
+        const numericValue = parseInt(cleanValue) || 0;
+        const correctedRate = Math.max(1, numericValue);
+
+        if (correctedRate !== numericValue && numericValue !== 0) {
+            this.notification.show(`レートを ${correctedRate} に修正しました`, 'warning');
+        }
+
+        this.state.rate = correctedRate;
+        this.converter.setRate(correctedRate);
+
+        document.getElementById('rateInput').value = NumberFormatter.formatWithSeparators(correctedRate, 0);
+
+        // 現在の金額を再換算
+        this.recalculateAmounts();
+        this.saveState();
+    }
+
+    handleInput(value) {
+        if (this.calculator.hasError) {
+            return;
+        }
+
+        const result = this.calculator.input(value);
+        this.updateActiveAmountDisplay(result);
+        this.recalculateAmounts();
+    }
+
+    handleOperation(operation) {
+        if (this.calculator.hasError && operation !== 'C' && operation !== 'AC') {
+            return;
+        }
+
+        if (operation === 'C' || operation === 'AC') {
+            this.handleClear();
+            return;
+        }
+
+        if (operation === '=') {
+            const result = this.calculator.equals();
+            this.updateActiveAmountDisplay(result);
+            this.recalculateAmounts();
+            this.resetClearMode();
+        } else if (operation === '+/-') {
+            const result = this.calculator.toggleSign();
+            this.updateActiveAmountDisplay(result);
+            this.recalculateAmounts();
+        } else if (operation === '⌫') {
+            const result = this.calculator.backspace();
+            this.updateActiveAmountDisplay(result);
+            this.recalculateAmounts();
+            this.resetClearMode();
+        } else {
+            const result = this.calculator.operation(operation);
+            this.updateActiveAmountDisplay(result);
+            this.resetClearMode();
+        }
+    }
+
+    handleClear() {
+        if (this.state.clearMode === 'C') {
+            // エントリクリア
+            const result = this.calculator.clear();
+            this.updateActiveAmountDisplay(result);
+            this.recalculateAmounts();
+            this.state.clearMode = 'AC';
+            this.updateClearButton();
+
+            // 2秒後に自動的にCモードに戻す
+            setTimeout(() => {
+                if (this.state.clearMode === 'AC') {
+                    this.resetClearMode();
+                }
+            }, 2000);
+        } else {
+            // オールクリア
+            this.calculator.allClear();
+            this.state.topAmount = '';
+            this.state.bottomAmount = '';
+            document.getElementById('topAmountInput').value = '';
+            document.getElementById('bottomAmountInput').value = '';
+            this.resetClearMode();
+        }
+    }
+
+    resetClearMode() {
+        this.state.clearMode = 'C';
+        this.updateClearButton();
+    }
+
+    updateClearButton() {
+        document.getElementById('clearBtn').textContent = this.state.clearMode;
+    }
+
+    updateActiveAmountDisplay(value) {
+        const formattedValue = NumberFormatter.formatWithSeparators(
+            value,
+            this.state.activePanel === 'top' ? this.getTopCurrencyDecimals() : this.getBottomCurrencyDecimals()
+        );
+
+        if (this.state.activePanel === 'top') {
+            this.state.topAmount = formattedValue;
+            document.getElementById('topAmountInput').value = formattedValue;
+        } else {
+            this.state.bottomAmount = formattedValue;
+            document.getElementById('bottomAmountInput').value = formattedValue;
+        }
+    }
+
+    recalculateAmounts() {
+        const activeInput = this.state.activePanel === 'top' ?
+            document.getElementById('topAmountInput') :
+            document.getElementById('bottomAmountInput');
+
+        const activeValue = NumberFormatter.parseFromFormatted(activeInput.value);
+
+        if (!isNaN(activeValue)) {
+            if (this.state.activePanel === 'top') {
+                const converted = this.converter.convertTopToBottom(activeValue);
+                this.state.bottomAmount = NumberFormatter.formatWithSeparators(converted, this.getBottomCurrencyDecimals());
+                document.getElementById('bottomAmountInput').value = this.state.bottomAmount;
+            } else {
+                const converted = this.converter.convertBottomToTop(activeValue);
+                this.state.topAmount = NumberFormatter.formatWithSeparators(converted, this.getTopCurrencyDecimals());
+                document.getElementById('topAmountInput').value = this.state.topAmount;
+            }
+        }
+    }
+
+    switchCurrency(panel, currencyCode) {
+        const currency = this.currencies.find(c => c.code === currencyCode);
+        if (!currency) return;
+
+        if (panel === 'top') {
+            this.state.topCurrency = currencyCode;
+            document.getElementById('topCurrencyCode').textContent = currencyCode;
+            document.getElementById('topCurrencySymbol').textContent = currency.symbol;
+            document.getElementById('rateTopCurrency').textContent = currencyCode;
+        } else {
+            this.state.bottomCurrency = currencyCode;
+            document.getElementById('bottomCurrencyCode').textContent = currencyCode;
+            document.getElementById('bottomCurrencySymbol').textContent = currency.symbol;
+            document.getElementById('rateBottomCurrency').textContent = currencyCode;
+        }
+
+        // 最近使用通貨リストに追加
+        this.addToRecentCurrencies(currencyCode);
+
+        // 同じ通貨の場合はレートを1に設定
+        if (this.state.topCurrency === this.state.bottomCurrency) {
+            this.state.rate = 1;
+            this.converter.setRate(1);
+            document.getElementById('rateInput').value = '1';
+        } else {
+            // デフォルトレートを適用
+            this.updateRateForCurrencyPair();
+        }
+
+        this.recalculateAmounts();
+        this.saveState();
+    }
+
+    updateRateForCurrencyPair() {
+        const rateKey = `${this.state.topCurrency}_${this.state.bottomCurrency}`;
+        const reverseRateKey = `${this.state.bottomCurrency}_${this.state.topCurrency}`;
+
+        let newRate = 1;
+
+        if (this.defaultRates[rateKey]) {
+            newRate = this.defaultRates[rateKey];
+        } else if (this.defaultRates[reverseRateKey]) {
+            newRate = Math.max(1, Math.round(1 / this.defaultRates[reverseRateKey]));
+        }
+
+        this.state.rate = newRate;
+        this.converter.setRate(newRate);
+        document.getElementById('rateInput').value = NumberFormatter.formatWithSeparators(newRate, 0);
+    }
+
+    addToRecentCurrencies(currencyCode) {
+        const recentIndex = this.state.recentCurrencies.indexOf(currencyCode);
+        if (recentIndex > -1) {
+            this.state.recentCurrencies.splice(recentIndex, 1);
+        }
+        this.state.recentCurrencies.unshift(currencyCode);
+        this.state.recentCurrencies = this.state.recentCurrencies.slice(0, 8);
+    }
+
+    showCurrencyModal(panel) {
+        this.currentModalPanel = panel;
+        document.getElementById('currencyModal').style.display = 'flex';
+        document.getElementById('currencySearch').value = '';
+        document.getElementById('currencySearch').focus();
+        this.populateCurrencyModal();
+    }
+
+    hideCurrencyModal() {
+        document.getElementById('currencyModal').style.display = 'none';
+        this.currentModalPanel = null;
+    }
+
+    populateCurrencyModal() {
+        this.populateCurrencySection('majorCurrencies', this.categories.major);
+        this.populateCurrencySection('asianCurrencies', this.categories.asian);
+
+        if (this.state.recentCurrencies.length > 0) {
+            document.getElementById('recentSection').style.display = 'block';
+            this.populateCurrencySection('recentCurrencies', this.state.recentCurrencies);
+        }
+    }
+
+    populateCurrencySection(elementId, currencyCodes) {
+        const container = document.getElementById(elementId);
+        container.innerHTML = '';
+
+        currencyCodes.forEach(code => {
+            const currency = this.currencies.find(c => c.code === code);
+            if (currency) {
+                const button = document.createElement('button');
+                button.className = 'currency-option';
+                button.innerHTML = `
+                    <span class="currency-info">
+                        <span class="currency-code">${currency.code}</span>
+                        <span class="currency-symbol">${currency.symbol}</span>
+                    </span>
+                    <span class="currency-name">${currency.name}</span>
+                `;
+                button.addEventListener('click', () => {
+                    this.switchCurrency(this.currentModalPanel, currency.code);
+                    this.hideCurrencyModal();
+                });
+                container.appendChild(button);
+            }
+        });
+    }
+
+    filterCurrencies(searchTerm) {
+        const filtered = this.currencies.filter(currency =>
+            currency.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            currency.name.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+
+        const container = document.getElementById('majorCurrencies');
+        container.innerHTML = '';
+
+        filtered.forEach(currency => {
+            const button = document.createElement('button');
+            button.className = 'currency-option';
+            button.innerHTML = `
+                <span class="currency-info">
+                    <span class="currency-code">${currency.code}</span>
+                    <span class="currency-symbol">${currency.symbol}</span>
+                </span>
+                <span class="currency-name">${currency.name}</span>
+            `;
+            button.addEventListener('click', () => {
+                this.switchCurrency(this.currentModalPanel, currency.code);
+                this.hideCurrencyModal();
+            });
+            container.appendChild(button);
+        });
+
+        // 検索中は他のセクションを非表示
+        document.getElementById('asianCurrencies').parentElement.style.display = searchTerm ? 'none' : 'block';
+        document.getElementById('recentSection').style.display = searchTerm ? 'none' : 'block';
+    }
+
+    updatePanelFocus() {
+        document.querySelectorAll('.currency-panel').forEach(panel => {
+            panel.classList.remove('active');
+        });
+
+        const activePanel = document.querySelector(`[data-panel="${this.state.activePanel}"]`);
+        if (activePanel) {
+            activePanel.classList.add('active');
+        }
+    }
+
+    updateDisplay() {
+        // 通貨表示更新
+        const topCurrency = this.currencies.find(c => c.code === this.state.topCurrency);
+        const bottomCurrency = this.currencies.find(c => c.code === this.state.bottomCurrency);
+
+        if (topCurrency) {
+            document.getElementById('topCurrencyCode').textContent = topCurrency.code;
+            document.getElementById('topCurrencySymbol').textContent = topCurrency.symbol;
+            document.getElementById('rateTopCurrency').textContent = topCurrency.code;
+        }
+
+        if (bottomCurrency) {
+            document.getElementById('bottomCurrencyCode').textContent = bottomCurrency.code;
+            document.getElementById('bottomCurrencySymbol').textContent = bottomCurrency.symbol;
+            document.getElementById('rateBottomCurrency').textContent = bottomCurrency.code;
+        }
+
+        // レート表示更新
+        document.getElementById('rateInput').value = NumberFormatter.formatWithSeparators(this.state.rate, 0);
+
+        // 金額表示更新
+        document.getElementById('topAmountInput').value = this.state.topAmount;
+        document.getElementById('bottomAmountInput').value = this.state.bottomAmount;
+
+        this.updatePanelFocus();
+    }
+
+    getTopCurrencyDecimals() {
+        const currency = this.currencies.find(c => c.code === this.state.topCurrency);
+        return currency ? currency.decimals : 2;
+    }
+
+    getBottomCurrencyDecimals() {
+        const currency = this.currencies.find(c => c.code === this.state.bottomCurrency);
+        return currency ? currency.decimals : 2;
+    }
+
+    async fetchLatestRate() {
+        try {
+            // 実装は任意機能として後で追加
+            this.notification.show('最新レート取得機能は今後実装予定です', 'info');
+        } catch (error) {
+            this.notification.show('レートの取得に失敗しました', 'error');
+        }
+    }
+
+    saveState() {
+        this.stateManager.save(this.state);
+    }
+
+    loadState() {
+        const savedState = this.stateManager.load();
+        if (savedState) {
+            this.state = { ...this.state, ...savedState };
+            this.converter.setRate(this.state.rate);
+        }
+    }
+}
+
+// 通貨換算器クラス
+class CurrencyConverter {
+    constructor(rate) {
+        this.rate = rate;
+    }
+
+    convertTopToBottom(amount) {
+        return new Decimal(amount).mul(this.rate).toNumber();
+    }
+
+    convertBottomToTop(amount) {
+        return new Decimal(amount).div(this.rate).toNumber();
+    }
+
+    setRate(rate) {
+        this.rate = Math.max(1, Math.round(Math.abs(rate)));
+    }
+}
+
+// 電卓クラス
+class Calculator {
+    constructor() {
+        this.reset();
+    }
+
+    reset() {
+        this.display = '0';
+        this.operand = null;
+        this.operator = null;
+        this.waitingForOperand = false;
+        this.hasError = false;
+    }
+
+    input(digit) {
+        if (this.hasError) return this.display;
+
+        if (digit === '.') {
+            if (this.display.indexOf('.') === -1) {
+                this.display = this.waitingForOperand ? '0.' : this.display + '.';
+                this.waitingForOperand = false;
+            }
+        } else {
+            if (this.waitingForOperand) {
+                this.display = String(digit);
+                this.waitingForOperand = false;
+            } else {
+                this.display = this.display === '0' ? String(digit) : this.display + digit;
+            }
+        }
+
+        return this.display;
+    }
+
+    operation(nextOperator) {
+        const inputValue = parseFloat(this.display);
+
+        if (this.operand === null) {
+            this.operand = inputValue;
+        } else if (this.operator) {
+            const currentValue = this.operand || 0;
+            const newValue = this.calculate(currentValue, inputValue, this.operator);
+
+            if (newValue === null) {
+                this.hasError = true;
+                return 'Error';
+            }
+
+            this.display = String(newValue);
+            this.operand = newValue;
+        }
+
+        this.waitingForOperand = true;
+        this.operator = nextOperator;
+        return this.display;
+    }
+
+    calculate(firstOperand, secondOperand, operator) {
+        try {
+            const first = new Decimal(firstOperand);
+            const second = new Decimal(secondOperand);
+
+            switch (operator) {
+                case '+':
+                    return first.plus(second).toNumber();
+                case '-':
+                    return first.minus(second).toNumber();
+                case '×':
+                    return first.mul(second).toNumber();
+                case '÷':
+                    if (second.equals(0)) return null;
+                    return first.div(second).toNumber();
+                default:
+                    return secondOperand;
+            }
+        } catch (error) {
+            return null;
+        }
+    }
+
+    equals() {
+        const inputValue = parseFloat(this.display);
+
+        if (this.operand !== null && this.operator) {
+            const newValue = this.calculate(this.operand, inputValue, this.operator);
+
+            if (newValue === null) {
+                this.hasError = true;
+                return 'Error';
+            }
+
+            this.display = String(newValue);
+            this.operand = null;
+            this.operator = null;
+            this.waitingForOperand = true;
+        }
+
+        return this.display;
+    }
+
+    clear() {
+        this.display = '0';
+        this.waitingForOperand = false;
+        return this.display;
+    }
+
+    allClear() {
+        this.reset();
+        return this.display;
+    }
+
+    backspace() {
+        if (this.hasError) return this.display;
+
+        if (this.display.length > 1) {
+            this.display = this.display.slice(0, -1);
+        } else {
+            this.display = '0';
+        }
+        return this.display;
+    }
+
+    toggleSign() {
+        if (this.hasError) return this.display;
+
+        const value = parseFloat(this.display);
+        this.display = String(-value);
+        return this.display;
+    }
+}
+
+// 電卓状態クラス
+class CalculatorState {
+    constructor() {
+        this.display = '0';
+        this.operand = null;
+        this.operator = null;
+        this.waitingForOperand = false;
+        this.hasError = false;
+        this.clearMode = 'C';
+    }
+}
+
+// 数値フォーマッター
+class NumberFormatter {
+    static formatWithSeparators(number, decimals = 2) {
+        if (isNaN(number)) return '';
+
+        const options = {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals,
+            useGrouping: true
+        };
+
+        return new Intl.NumberFormat('en-US', options).format(number);
+    }
+
+    static parseFromFormatted(formattedString) {
+        if (!formattedString) return NaN;
+        return parseFloat(formattedString.replace(/,/g, ''));
+    }
+
+    static formatInput(value) {
+        // 数字と小数点のみを許可
+        const cleaned = value.replace(/[^\d.]/g, '');
+
+        // 複数の小数点を防ぐ
+        const parts = cleaned.split('.');
+        if (parts.length > 2) {
+            return parts[0] + '.' + parts.slice(1).join('');
+        }
+
+        return cleaned;
+    }
+}
+
+// 状態管理クラス
+class StateManager {
+    constructor(storageKey) {
+        this.storageKey = storageKey;
+    }
+
+    save(state) {
+        try {
+            localStorage.setItem(this.storageKey, JSON.stringify(state));
+        } catch (error) {
+            console.warn('状態の保存に失敗しました:', error);
+        }
+    }
+
+    load() {
+        try {
+            const saved = localStorage.getItem(this.storageKey);
+            return saved ? JSON.parse(saved) : null;
+        } catch (error) {
+            console.warn('状態の読み込みに失敗しました:', error);
+            return null;
+        }
+    }
+
+    clear() {
+        try {
+            localStorage.removeItem(this.storageKey);
+        } catch (error) {
+            console.warn('状態のクリアに失敗しました:', error);
+        }
+    }
+
+    isAvailable() {
+        try {
+            const test = '__test__';
+            localStorage.setItem(test, test);
+            localStorage.removeItem(test);
+            return true;
+        } catch {
+            return false;
+        }
+    }
+}
+
+// 入力ハンドラークラス
+class InputHandler {
+    constructor(app) {
+        this.app = app;
+        this.setupEventListeners();
+    }
+
+    setupEventListeners() {
+        // キーボードイベント
+        document.addEventListener('keydown', (e) => this.handleKeyPress(e));
+
+        // 電卓ボタンイベント
+        document.querySelectorAll('.number-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const number = e.target.dataset.number;
+                this.app.handleInput(number);
+            });
+        });
+
+        document.querySelectorAll('.operator-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const operation = e.target.dataset.op;
+                this.app.handleOperation(operation);
+            });
+        });
+
+        document.getElementById('equalsBtn').addEventListener('click', () => {
+            this.app.handleOperation('=');
+        });
+
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            this.app.handleClear();
+        });
+
+        document.getElementById('backspaceBtn').addEventListener('click', () => {
+            this.app.handleOperation('⌫');
+        });
+    }
+
+    handleKeyPress(event) {
+        const key = event.key;
+
+        // 数字キー
+        if (/[0-9]/.test(key)) {
+            event.preventDefault();
+            this.app.handleInput(key);
+        }
+        // 小数点
+        else if (key === '.') {
+            event.preventDefault();
+            this.app.handleInput('.');
+        }
+        // 演算子
+        else if (key === '+') {
+            event.preventDefault();
+            this.app.handleOperation('+');
+        }
+        else if (key === '-') {
+            event.preventDefault();
+            this.app.handleOperation('-');
+        }
+        else if (key === '*') {
+            event.preventDefault();
+            this.app.handleOperation('×');
+        }
+        else if (key === '/') {
+            event.preventDefault();
+            this.app.handleOperation('÷');
+        }
+        // Enterキー (=)
+        else if (key === 'Enter') {
+            event.preventDefault();
+            this.app.handleOperation('=');
+        }
+        // Backspaceキー
+        else if (key === 'Backspace') {
+            event.preventDefault();
+            this.app.handleOperation('⌫');
+        }
+        // Deleteキー (C)
+        else if (key === 'Delete') {
+            event.preventDefault();
+            this.app.handleClear();
+        }
+        // Escapeキー (AC)
+        else if (key === 'Escape') {
+            event.preventDefault();
+            this.app.state.clearMode = 'AC';
+            this.app.handleClear();
+        }
+        // Tabキー (フォーカス移動)
+        else if (key === 'Tab') {
+            const currentPanel = this.app.state.activePanel;
+            const newPanel = currentPanel === 'top' ? 'bottom' : 'top';
+            this.app.state.activePanel = newPanel;
+            this.app.updatePanelFocus();
+
+            const targetInput = newPanel === 'top' ?
+                document.getElementById('topAmountInput') :
+                document.getElementById('bottomAmountInput');
+            targetInput.focus();
+        }
+    }
+}
+
+// 通知管理クラス
+class NotificationManager {
+    constructor() {
+        this.notification = document.getElementById('notification');
+        this.message = document.getElementById('notificationMessage');
+        this.timeout = null;
+    }
+
+    show(message, type = 'info') {
+        this.message.textContent = message;
+        this.notification.className = `notification ${type}`;
+        this.notification.style.display = 'block';
+
+        if (this.timeout) {
+            clearTimeout(this.timeout);
+        }
+
+        this.timeout = setTimeout(() => {
+            this.hide();
+        }, 5000);
+    }
+
+    hide() {
+        this.notification.style.display = 'none';
+        if (this.timeout) {
+            clearTimeout(this.timeout);
+            this.timeout = null;
+        }
+    }
+}
+
+// アプリケーション初期化
+document.addEventListener('DOMContentLoaded', () => {
+    const app = new CurrencyCalculatorApp();
+    app.init();
+
+    // グローバルに公開（デバッグ用）
+    window.currencyApp = app;
+});
