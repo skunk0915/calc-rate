@@ -1,0 +1,51 @@
+# PWA対応のためのHTTPヘッダー設定
+<IfModule mod_headers.c>
+    # Service Workerファイルに適切なMIMEタイプを設定
+    <FilesMatch "sw\.js$">
+        Header set Content-Type "application/javascript"
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+        Header set Service-Worker-Allowed "/"
+    </FilesMatch>
+
+    # マニフェストファイルのMIMEタイプ
+    <FilesMatch "manifest\.json$">
+        Header set Content-Type "application/manifest+json"
+        Header set Access-Control-Allow-Origin "*"
+    </FilesMatch>
+
+    # iOS PWA対応のためのセキュリティヘッダー
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # PWAキャッシュ制御
+    <FilesMatch "\.(css|js|png|jpg|jpeg|gif|ico|svg)$">
+        Header set Cache-Control "public, max-age=31536000"
+    </FilesMatch>
+</IfModule>
+
+# URL書き換えルール（Apache mod_rewrite）
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # HTTPSリダイレクト（本番環境で必要）
+    # RewriteCond %{HTTPS} off
+    # RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # ファイルまたはディレクトリが存在しない場合はindex.phpにリダイレクト
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php [QSA,L]
+</IfModule>
+
+# セキュリティ設定
+<Files ".htaccess">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# 隠しファイルへのアクセス拒否
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>

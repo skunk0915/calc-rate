@@ -2,12 +2,12 @@
   "name": "通貨換算電卓",
   "short_name": "通貨電卓",
   "description": "シンプルで使いやすい通貨換算電卓アプリ",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",
   "theme_color": "#007AFF",
   "background_color": "#ffffff",
-  "scope": "/",
+  "scope": "./",
   "icons": [
     {
       "src": "assets/icons/favicon-16.png",

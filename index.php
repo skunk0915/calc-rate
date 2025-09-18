@@ -24,7 +24,7 @@ $defaultRate = $defaultRates['rates']['USD_JPY'] ?? 150;
     <meta name="apple-mobile-web-app-title" content="通貨電卓">
 
     <!-- マニフェスト -->
-    <link rel="manifest" href="public/manifest.json">
+    <link rel="manifest" href="/public/manifest.json">
 
     <!-- ファビコン -->
     <link rel="icon" type="image/x-icon" href="public/assets/icons/favicon.ico">
@@ -187,7 +187,7 @@ $defaultRate = $defaultRates['rates']['USD_JPY'] ?? 150;
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/public/sw.js')
+                navigator.serviceWorker.register('./public/sw.js')
                     .then(registration => {
                         console.log('Service Worker 登録成功:', registration.scope);
                     })

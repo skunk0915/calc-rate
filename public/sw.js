@@ -1,12 +1,12 @@
 const CACHE_NAME = 'currency-calculator-v1';
 const urlsToCache = [
-  '/',
-  '/index.php',
-  '/public/assets/css/styles.css',
-  '/public/assets/js/app.js',
-  '/public/manifest.json',
-  '/data/currencies.json',
-  '/data/default_rates.json',
+  './',
+  './index.php',
+  './public/assets/css/styles.css',
+  './public/assets/js/app.js',
+  './public/manifest.json',
+  './data/currencies.json',
+  './data/default_rates.json',
   'https://cdn.jsdelivr.net/npm/decimal.js@10.4.3/decimal.min.js'
 ];
 
