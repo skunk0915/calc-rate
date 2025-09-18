@@ -17,10 +17,10 @@ $defaultRate = $defaultRates['rates']['JPY_VND'] ?? 220;
 
     <!-- PWA メタタグ -->
     <meta name="description" content="シンプルで使いやすい通貨換算電卓アプリ">
-    <meta name="theme-color" content="transparent">
+    <meta name="theme-color" content="#404040">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="通貨電卓">
 
     <!-- マニフェスト -->

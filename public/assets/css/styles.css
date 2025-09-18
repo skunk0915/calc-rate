@@ -26,6 +26,11 @@ body {
     user-select: none;
     overflow: hidden;
     color: #f0f0f0;
+    /* iOS スクロールバウンス無効化 */
+    overscroll-behavior: none;
+    -webkit-overflow-scrolling: touch;
+    position: fixed;
+    width: 100%;
 }
 
 /* メインコンテナ */
@@ -44,6 +49,8 @@ body {
     flex-direction: column;
     overflow: hidden;
     color: #f0f0f0;
+    /* iOS スクロールバウンス無効化 */
+    overscroll-behavior: none;
 }
 
 /* ヘッダー */
