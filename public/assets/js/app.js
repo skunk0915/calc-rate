@@ -130,16 +130,12 @@ class CurrencyCalculatorApp {
 
         // レート入力
         document.getElementById('rateInput').addEventListener('input', (e) => {
-            if (!this.isMobile) {
-                this.handleRateInput(e.target.value);
-            }
+            this.handleRateInput(e.target.value);
         });
 
         // レート入力フィールドのキーダウンイベント（数値のみ許可）
         document.getElementById('rateInput').addEventListener('keydown', (e) => {
-            if (!this.isMobile) {
-                this.handleRateInputKeydown(e);
-            }
+            this.handleRateInputKeydown(e);
         });
 
         // 最新レート取得ボタン
@@ -604,14 +600,30 @@ class CurrencyCalculatorApp {
 
     showRateOverlay() {
         document.getElementById('rateOverlay').style.display = 'flex';
-        if (!this.isMobile) {
-            document.getElementById('rateInput').focus();
+
+        // モバイル環境でもレート入力時はキーボードを有効化
+        if (this.isMobile) {
+            const rateInput = document.getElementById('rateInput');
+            rateInput.removeAttribute('readonly');
+            rateInput.setAttribute('inputmode', 'numeric');
+            rateInput.style.caretColor = 'auto';
         }
+
+        document.getElementById('rateInput').focus();
         this.state.isRateMode = true;
     }
 
     hideRateOverlay() {
         document.getElementById('rateOverlay').style.display = 'none';
+
+        // モバイル環境ではレートオーバーレイ終了時にキーボードを再び無効化
+        if (this.isMobile) {
+            const rateInput = document.getElementById('rateInput');
+            rateInput.setAttribute('readonly', true);
+            rateInput.setAttribute('inputmode', 'none');
+            rateInput.style.caretColor = 'transparent';
+        }
+
         this.state.isRateMode = false;
     }
 
