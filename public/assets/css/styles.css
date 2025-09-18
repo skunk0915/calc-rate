@@ -11,6 +11,7 @@ body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
     background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
     height: 100vh;
+    height: 100dvh;
     margin: 0;
     padding: 0;
     padding-top: env(safe-area-inset-top);
@@ -43,7 +44,9 @@ body {
     max-width: 400px;
     width: 100%;
     height: 100vh;
+    height: 100dvh;
     max-height: 100vh;
+    max-height: 100dvh;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -503,7 +506,10 @@ body {
         padding: 15px;
         border-radius: 0;
         height: 100vh;
+        height: 100dvh;
         max-height: 100vh;
+        max-height: 100dvh;
+        padding-bottom: calc(15px + env(safe-area-inset-bottom));
     }
 
     .header h1 {
@@ -573,7 +579,10 @@ body {
     .calculator-container {
         padding: 10px;
         height: 100vh;
+        height: 100dvh;
         max-height: 100vh;
+        max-height: 100dvh;
+        padding-bottom: calc(10px + env(safe-area-inset-bottom));
     }
 
     .calc-btn {
