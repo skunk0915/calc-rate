@@ -9,7 +9,7 @@
 
 body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
     height: 100vh;
     margin: 0;
     padding: 0;
@@ -21,13 +21,15 @@ body {
     -webkit-user-select: none;
     user-select: none;
     overflow: hidden;
+    color: #f0f0f0;
 }
 
 /* メインコンテナ */
 .calculator-container {
-    background: #ffffff;
+    background: #2a2a2a;
     border-radius: 20px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    border: 1px solid #404040;
     padding: 20px;
     max-width: 400px;
     width: 100%;
@@ -37,6 +39,7 @@ body {
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    color: #f0f0f0;
 }
 
 /* ヘッダー */
@@ -46,18 +49,19 @@ body {
 }
 
 .header h1 {
-    color: #333;
+    color: #f0f0f0;
     font-size: 24px;
     font-weight: 600;
 }
 
 /* 通貨パネル */
 .currency-panel {
-    border: 2px solid #e9ecef;
+    border: 2px solid #404040;
     border-radius: 12px;
     margin-bottom: 15px;
     transition: all 0.3s ease;
     flex-shrink: 0;
+    background: #333333;
 }
 
 .currency-panel .amount-input-container {
@@ -65,18 +69,18 @@ body {
     align-items: stretch;
     width: 100%;
     container-type: inline-size;
-    border: 1px solid #dee2e6;
+    border: 1px solid #505050;
     border-radius: 8px;
     overflow: hidden;
     transition: all 0.2s ease;
     position: relative;
+    background: #404040;
 }
 
 .currency-panel.active {
-    background: #fffee4;
-    /* border-color: #667eea;
-    background: #f0f3ff;
-    box-shadow: 0 0 10px 0px rgba(102, 126, 234, 1); */
+    background: #3d2f1f;
+    border-color: #ff8c00;
+    box-shadow: 0 0 10px 0px rgba(255, 140, 0, 0.4);
 }
 
 .currency-panel.active .amount-input-container {
@@ -88,39 +92,40 @@ body {
     align-items: center;
     gap: 8px;
     padding: 10px 15px;
-    background: #f8f9fa;
+    background: #505050;
     border: none;
-    border-right: 1px solid #dee2e6;
+    border-right: 1px solid #606060;
     border-radius: 0;
     transition: all 0.2s ease;
     flex-shrink: 0;
     white-space: nowrap;
     overflow: hidden;
+    color: #f0f0f0;
 }
 
 .currency-selector:hover {
-    background: #e9ecef;
+    background: #606060;
 }
 
 .currency-code {
     font-weight: 600;
-    color: #495057;
+    color: #f0f0f0;
     font-size: 14px;
 }
 
 .currency-symbol {
     font-weight: 500;
-    color: #6c757d;
+    color: #ff8c00;
     font-size: 16px;
 }
 
 .amount-input {
     flex: 1;
     border: none;
-    background: none;
+    background: transparent;
     font-size: 10cqw;
     font-weight: 500;
-    color: #212529;
+    color: #f0f0f0;
     text-align: right;
     outline: none;
     padding: 15px;
@@ -128,7 +133,7 @@ body {
 }
 
 .amount-input::placeholder {
-    color: #adb5bd;
+    color: #808080;
 }
 
 /* レート入力コンテナ */
@@ -141,26 +146,27 @@ body {
 
 .rate-input {
     width: 100%;
-    border: 2px solid #e9ecef;
+    border: 2px solid #404040;
     border-radius: 12px;
     padding: 15px 50px 15px 20px;
     font-size: 16px;
     font-weight: 600;
     text-align: center;
-    background: #f8f9fa;
+    background: #333333;
+    color: #f0f0f0;
     transition: all 0.3s ease;
 }
 
 .rate-input:focus {
     outline: none;
-    border-color: #667eea;
-    box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+    border-color: #ff8c00;
+    box-shadow: 0 0 0 2px rgba(255, 140, 0, 0.3);
 }
 
 .fetch-rate-btn {
     position: absolute;
     right: 10px;
-    background: #667eea;
+    background: #ff8c00;
     color: white;
     border: none;
     border-radius: 8px;
@@ -172,7 +178,7 @@ body {
 }
 
 .fetch-rate-btn:hover {
-    background: #5a6fd8;
+    background: #e67c00;
 }
 
 .fetch-rate-btn:active {
@@ -222,57 +228,57 @@ body {
 
 /* 数字ボタン */
 .number-btn,.k-btn {
-    background: #ffffff;
-    color: #333;
-    border: 2px solid #e9ecef;
+    background: #404040;
+    color: #f0f0f0;
+    border: 2px solid #505050;
 }
 
 .number-btn:hover,
 .k-btn:hover {
-    background: #f8f9fa;
-    border-color: #ced4da;
+    background: #505050;
+    border-color: #606060;
 }
 
 
 
 /* 演算子ボタン */
 .operator-btn {
-    background: #667eea;
+    background: #ff8c00;
     color: white;
 }
 
 .operator-btn:hover {
-    background: #5a6fd8;
+    background: #e67c00;
 }
 
 /* イコールボタン */
 .equals-btn {
-    background: #28a745;
+    background: #ff8c00;
     color: white;
 }
 
 .equals-btn:hover {
-    background: #218838;
+    background: #e67c00;
 }
 
 /* クリアボタン */
 .clear-btn {
-    background: #dc3545;
+    background: #cc4125;
     color: white;
 }
 
 .clear-btn:hover {
-    background: #c82333;
+    background: #b23320;
 }
 
 /* バックスペースボタン */
 .backspace-btn {
-    background: #ffc107;
+    background: #ffb347;
     color: #333;
 }
 
 .backspace-btn:hover {
-    background: #e0a800;
+    background: #ff9500;
 }
 
 /* モーダル */
@@ -291,13 +297,15 @@ body {
 }
 
 .modal-content {
-    background: white;
+    background: #2a2a2a;
     border-radius: 16px;
     max-width: 500px;
     width: 100%;
     max-height: 80vh;
     overflow: hidden;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    color: #f0f0f0;
+    border: 1px solid #404040;
 }
 
 .modal-header {
@@ -305,12 +313,13 @@ body {
     justify-content: space-between;
     align-items: center;
     padding: 20px 25px;
-    border-bottom: 1px solid #e9ecef;
+    border-bottom: 1px solid #404040;
+    background: #333333;
 }
 
 .modal-header h3 {
     margin: 0;
-    color: #333;
+    color: #f0f0f0;
     font-size: 20px;
 }
 
@@ -319,14 +328,14 @@ body {
     border: none;
     font-size: 24px;
     cursor: pointer;
-    color: #adb5bd;
+    color: #b0b0b0;
     padding: 5px;
     border-radius: 4px;
 }
 
 .modal-close:hover {
-    background: #f8f9fa;
-    color: #495057;
+    background: #404040;
+    color: #f0f0f0;
 }
 
 .modal-body {
@@ -338,15 +347,18 @@ body {
 .currency-search {
     width: 100%;
     padding: 12px 16px;
-    border: 2px solid #e9ecef;
+    border: 2px solid #404040;
     border-radius: 8px;
     font-size: 16px;
     margin-bottom: 20px;
     outline: none;
+    background: #333333;
+    color: #f0f0f0;
 }
 
 .currency-search:focus {
-    border-color: #667eea;
+    border-color: #ff8c00;
+    box-shadow: 0 0 0 2px rgba(255, 140, 0, 0.2);
 }
 
 .currency-section {
@@ -354,7 +366,7 @@ body {
 }
 
 .currency-section h4 {
-    color: #495057;
+    color: #f0f0f0;
     font-size: 16px;
     margin-bottom: 12px;
     font-weight: 600;
@@ -371,17 +383,18 @@ body {
     justify-content: space-between;
     align-items: center;
     padding: 12px 15px;
-    border: 1px solid #e9ecef;
+    border: 1px solid #404040;
     border-radius: 8px;
-    background: #ffffff;
+    background: #333333;
     cursor: pointer;
     transition: all 0.2s ease;
     text-align: left;
+    color: #f0f0f0;
 }
 
 .currency-option:hover {
-    background: #f8f9fa;
-    border-color: #667eea;
+    background: #404040;
+    border-color: #ff8c00;
 }
 
 .currency-info {
@@ -392,18 +405,18 @@ body {
 
 .currency-option .currency-code {
     font-weight: 600;
-    color: #333;
+    color: #f0f0f0;
     font-size: 14px;
 }
 
 .currency-option .currency-symbol {
-    color: #667eea;
+    color: #ff8c00;
     font-weight: 500;
     font-size: 16px;
 }
 
 .currency-name {
-    color: #6c757d;
+    color: #b0b0b0;
     font-size: 12px;
     font-weight: 400;
 }
@@ -413,33 +426,35 @@ body {
     position: fixed;
     top: 20px;
     right: 20px;
-    background: #ffffff;
+    background: #2a2a2a;
     border-radius: 8px;
     padding: 15px 20px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     display: none;
     align-items: center;
     gap: 15px;
     z-index: 1100;
     max-width: 350px;
-    border-left: 4px solid #28a745;
+    border-left: 4px solid #ff8c00;
+    color: #f0f0f0;
+    border: 1px solid #404040;
 }
 
 .notification.error {
-    border-left-color: #dc3545;
+    border-left-color: #cc4125;
 }
 
 .notification.warning {
-    border-left-color: #ffc107;
+    border-left-color: #ffb347;
 }
 
 .notification.info {
-    border-left-color: #17a2b8;
+    border-left-color: #ff8c00;
 }
 
 .notification-message {
     flex: 1;
-    color: #333;
+    color: #f0f0f0;
     font-weight: 500;
 }
 
@@ -448,12 +463,12 @@ body {
     border: none;
     font-size: 18px;
     cursor: pointer;
-    color: #adb5bd;
+    color: #b0b0b0;
     padding: 2px 5px;
 }
 
 .notification-close:hover {
-    color: #495057;
+    color: #f0f0f0;
 }
 
 /* レスポンシブデザイン */
@@ -547,98 +562,34 @@ body {
     }
 }
 
-/* ダークモード対応（将来的な拡張用） */
-@media (prefers-color-scheme: dark) {
-    body {
-        background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-    }
+/* スクロールバーカスタマイズ（ダークテーマ対応） */
+::-webkit-scrollbar {
+    width: 8px;
+}
 
-    .calculator-container {
-        background: #2c3e50;
-        color: #ecf0f1;
-    }
+::-webkit-scrollbar-track {
+    background: #333333;
+    border-radius: 4px;
+}
 
-    .header h1 {
-        color: #ecf0f1;
-    }
+::-webkit-scrollbar-thumb {
+    background: #ff8c00;
+    border-radius: 4px;
+}
 
-    .currency-panel {
-        background: #34495e;
-        border-color: #4a5f7a;
-    }
+::-webkit-scrollbar-thumb:hover {
+    background: #e67c00;
+}
 
-    .currency-panel.active {
-        border-color: #667eea;
-        background: #3d4f66;
-    }
+/* 選択テキストの色 */
+::selection {
+    background: #ff8c00;
+    color: white;
+}
 
-    .currency-selector {
-        background: #2c3e50;
-        border-color: #4a5f7a;
-        color: #ecf0f1;
-    }
-
-    .currency-selector:hover {
-        background: #34495e;
-    }
-
-    .amount-input {
-        color: #ecf0f1;
-    }
-
-    .rate-input-container {
-        background: transparent;
-    }
-
-    .rate-label {
-        color: #bdc3c7;
-    }
-
-    .rate-input {
-        background: #34495e;
-        border-color: #4a5f7a;
-        color: #ecf0f1;
-    }
-
-    .number-btn {
-        background: #34495e;
-        color: #ecf0f1;
-        border-color: #4a5f7a;
-    }
-
-    .number-btn:hover {
-        background: #4a5f7a;
-    }
-
-    .modal-content {
-        background: #2c3e50;
-        color: #ecf0f1;
-    }
-
-    .modal-header {
-        border-bottom-color: #4a5f7a;
-    }
-
-    .currency-search {
-        background: #34495e;
-        border-color: #4a5f7a;
-        color: #ecf0f1;
-    }
-
-    .currency-option {
-        background: #34495e;
-        border-color: #4a5f7a;
-        color: #ecf0f1;
-    }
-
-    .currency-option:hover {
-        background: #4a5f7a;
-    }
-
-    .notification {
-        background: #2c3e50;
-        color: #ecf0f1;
-    }
+::-moz-selection {
+    background: #ff8c00;
+    color: white;
 }
 
 /* アニメーション */
@@ -701,22 +652,23 @@ body {
     left: 5px;
     width: 60px;
     height: 60px;
-    background: #667eea;
+    background: #ff8c00;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+    box-shadow: 0 4px 20px rgba(255, 140, 0, 0.4);
     transition: all 0.3s ease;
     z-index: 999;
     color: white;
+    border: 1px solid #e67c00;
 }
 
 .floating-menu-btn:hover {
-    background: #5a6fd8;
+    background: #e67c00;
     transform: scale(1.1);
-    box-shadow: 0 6px 25px rgba(102, 126, 234, 0.4);
+    box-shadow: 0 6px 25px rgba(255, 140, 0, 0.5);
 }
 
 .floating-menu-btn:active {
@@ -739,13 +691,15 @@ body {
 }
 
 .rate-overlay-content {
-    background: white;
+    background: #2a2a2a;
     border-radius: 16px;
     max-width: 400px;
     width: 100%;
     overflow: hidden;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
     animation: slideIn 0.3s ease;
+    border: 1px solid #404040;
+    color: #f0f0f0;
 }
 
 .rate-overlay-header {
@@ -753,13 +707,13 @@ body {
     justify-content: space-between;
     align-items: center;
     padding: 20px 25px;
-    border-bottom: 1px solid #e9ecef;
-    background: #f8f9fa;
+    border-bottom: 1px solid #404040;
+    background: #333333;
 }
 
 .rate-overlay-header h3 {
     margin: 0;
-    color: #333;
+    color: #f0f0f0;
     font-size: 20px;
     font-weight: 600;
 }
@@ -769,15 +723,15 @@ body {
     border: none;
     font-size: 24px;
     cursor: pointer;
-    color: #adb5bd;
+    color: #b0b0b0;
     padding: 5px;
     border-radius: 4px;
     transition: all 0.2s ease;
 }
 
 .rate-overlay-close:hover {
-    background: #e9ecef;
-    color: #495057;
+    background: #404040;
+    color: #f0f0f0;
 }
 
 .rate-overlay-body {
@@ -793,26 +747,27 @@ body {
 
 .rate-overlay .rate-input {
     width: 100%;
-    border: 2px solid #e9ecef;
+    border: 2px solid #404040;
     border-radius: 12px;
     padding: 15px 50px 15px 20px;
     font-size: 18px;
     font-weight: 600;
     text-align: center;
-    background: #f8f9fa;
+    background: #333333;
+    color: #f0f0f0;
     transition: all 0.3s ease;
 }
 
 .rate-overlay .rate-input:focus {
     outline: none;
-    border-color: #667eea;
-    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+    border-color: #ff8c00;
+    box-shadow: 0 0 0 3px rgba(255, 140, 0, 0.3);
 }
 
 .rate-overlay .fetch-rate-btn {
     position: absolute;
     right: 10px;
-    background: #667eea;
+    background: #ff8c00;
     color: white;
     border: none;
     border-radius: 8px;
@@ -824,7 +779,7 @@ body {
 }
 
 .rate-overlay .fetch-rate-btn:hover {
-    background: #5a6fd8;
+    background: #e67c00;
 }
 
 .rate-overlay .fetch-rate-btn:active {
