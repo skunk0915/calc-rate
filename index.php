@@ -4,9 +4,9 @@ $currencies = json_decode(file_get_contents('data/currencies.json'), true);
 $defaultRates = json_decode(file_get_contents('data/default_rates.json'), true);
 
 // 初期設定
-$defaultTopCurrency = 'USD';
-$defaultBottomCurrency = 'JPY';
-$defaultRate = $defaultRates['rates']['USD_JPY'] ?? 150;
+$defaultTopCurrency = 'JPY';
+$defaultBottomCurrency = 'VND';
+$defaultRate = $defaultRates['rates']['JPY_VND'] ?? 220;
 ?>
 <!DOCTYPE html>
 <html lang="ja">
@@ -45,7 +45,7 @@ $defaultRate = $defaultRates['rates']['USD_JPY'] ?? 150;
             <div class="amount-input-container">
                 <div class="currency-selector" id="topCurrencySelector">
                     <span class="currency-code" id="topCurrencyCode"><?= $defaultTopCurrency ?></span>
-                    <span class="currency-symbol" id="topCurrencySymbol">$</span>
+                    <span class="currency-symbol" id="topCurrencySymbol">¥</span>
                 </div>
                 <input type="text"
                        class="amount-input"
@@ -62,7 +62,7 @@ $defaultRate = $defaultRates['rates']['USD_JPY'] ?? 150;
             <div class="amount-input-container">
                 <div class="currency-selector" id="bottomCurrencySelector">
                     <span class="currency-code" id="bottomCurrencyCode"><?= $defaultBottomCurrency ?></span>
-                    <span class="currency-symbol" id="bottomCurrencySymbol">¥</span>
+                    <span class="currency-symbol" id="bottomCurrencySymbol">₫</span>
                 </div>
                 <input type="text"
                        class="amount-input"
