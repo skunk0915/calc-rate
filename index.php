@@ -12,15 +12,15 @@ $defaultRate = $defaultRates['rates']['USD_JPY'] ?? 150;
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>通貨換算電卓</title>
 
     <!-- PWA メタタグ -->
     <meta name="description" content="シンプルで使いやすい通貨換算電卓アプリ">
-    <meta name="theme-color" content="#007AFF">
+    <meta name="theme-color" content="transparent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="通貨電卓">
 
     <!-- マニフェスト -->
