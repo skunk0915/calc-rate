@@ -136,6 +136,17 @@ body {
     color: #808080;
 }
 
+/* 計算式表示 */
+.calculation-formula {
+    position: absolute;
+    bottom: 2px;
+    right: 15px;
+    font-size: 10px;
+    color: #999;
+    font-weight: 400;
+    pointer-events: none;
+}
+
 /* レート入力コンテナ */
 .rate-input-container {
     position: relative;

@@ -15,7 +15,8 @@ class CurrencyCalculatorApp {
             calculatorState: new CalculatorState(),
             recentCurrencies: [],
             clearMode: 'C',
-            isRateMode: false
+            isRateMode: false,
+            lastCalculation: '' // 最後の計算式を保存
         };
 
         this.converter = new CurrencyConverter(this.state.rate);
@@ -345,6 +346,11 @@ class CurrencyCalculatorApp {
             return;
         }
 
+        // 新しい入力が始まったら計算式を非表示にする
+        if (this.calculator.waitingForOperand) {
+            this.hideCalculationFormula();
+        }
+
         const result = this.calculator.input(value);
         this.updateActiveAmountDisplay(result);
         this.recalculateAmounts();
@@ -368,8 +374,15 @@ class CurrencyCalculatorApp {
         }
 
         if (operation === '=') {
+            // 計算式を保存
+            if (this.calculator.operand !== null && this.calculator.operator) {
+                const currentDisplay = this.calculator.display;
+                this.state.lastCalculation = `${this.calculator.operand} ${this.calculator.operator} ${currentDisplay}`;
+            }
+
             const result = this.calculator.equals();
             this.updateActiveAmountDisplay(result);
+            this.showCalculationFormula();
             this.recalculateAmounts();
             this.resetClearMode();
         } else if (operation === '+/-') {
@@ -407,6 +420,7 @@ class CurrencyCalculatorApp {
             // エントリクリア
             const result = this.calculator.clear();
             this.updateActiveAmountDisplay(result);
+            this.hideCalculationFormula();
             this.recalculateAmounts();
             this.state.clearMode = 'AC';
             this.updateClearButton();
@@ -424,6 +438,7 @@ class CurrencyCalculatorApp {
             this.state.bottomAmount = '';
             document.getElementById('topAmountInput').value = '';
             document.getElementById('bottomAmountInput').value = '';
+            this.hideCalculationFormula();
             this.resetClearMode();
         }
     }
@@ -437,11 +452,37 @@ class CurrencyCalculatorApp {
         document.getElementById('clearBtn').textContent = this.state.clearMode;
     }
 
+    showCalculationFormula() {
+        if (this.state.lastCalculation) {
+            const formulaElementId = this.state.activePanel === 'top' ? 'topCalculationFormula' : 'bottomCalculationFormula';
+            const formulaElement = document.getElementById(formulaElementId);
+            formulaElement.textContent = this.state.lastCalculation;
+            formulaElement.style.display = 'block';
+
+            // 他のパネルの計算式は非表示にする
+            const otherFormulaElementId = this.state.activePanel === 'top' ? 'bottomCalculationFormula' : 'topCalculationFormula';
+            document.getElementById(otherFormulaElementId).style.display = 'none';
+        }
+    }
+
+    hideCalculationFormula() {
+        document.getElementById('topCalculationFormula').style.display = 'none';
+        document.getElementById('bottomCalculationFormula').style.display = 'none';
+        this.state.lastCalculation = '';
+    }
+
     updateActiveAmountDisplay(value) {
         // 入力値を桁区切り付きで表示
         const numericValue = parseFloat(value);
-        const displayValue = isNaN(numericValue) ? String(value) :
+        let displayValue = isNaN(numericValue) ? String(value) :
             NumberFormatter.formatWithSeparators(numericValue, 8, false);
+
+        // 計算中の場合は演算子も表示
+        if (this.calculator.operator && !this.calculator.waitingForOperand) {
+            displayValue = `${this.calculator.operand} ${this.calculator.operator} ${displayValue}`;
+        } else if (this.calculator.operator && this.calculator.waitingForOperand) {
+            displayValue = `${this.calculator.operand} ${this.calculator.operator}`;
+        }
 
         if (this.state.activePanel === 'top') {
             this.state.topAmount = displayValue;

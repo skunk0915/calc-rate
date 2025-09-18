@@ -52,6 +52,7 @@ $defaultRate = $defaultRates['rates']['USD_JPY'] ?? 150;
                        id="topAmountInput"
                        placeholder="0"
                        inputmode="decimal">
+                <div class="calculation-formula" id="topCalculationFormula" style="display: none;"></div>
             </div>
         </div>
 
@@ -68,6 +69,7 @@ $defaultRate = $defaultRates['rates']['USD_JPY'] ?? 150;
                        id="bottomAmountInput"
                        placeholder="0"
                        inputmode="decimal">
+                <div class="calculation-formula" id="bottomCalculationFormula" style="display: none;"></div>
             </div>
         </div>
 
